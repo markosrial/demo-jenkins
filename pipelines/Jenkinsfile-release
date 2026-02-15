@@ -3,7 +3,6 @@ pipeline {
 
   stages {
     stage('Build') {
-
       agent {
         docker {
           image 'maven:3.9.9-eclipse-temurin-21'
@@ -26,29 +25,27 @@ pipeline {
       }
     }
 
-    /*
-    stage('Docker') {
+    stage('Push image') {
       agent any
 
       environment {
-        // Load Docker Hub credentials
-        DOCKER_CREDS = credentials('dockerhub-token')
+        DOCKER_CREDENTIALS_ID = 'dockerhub-token'
       }
-      steps {
-        // Define
-        def imageName = "${env.DOCKERHUB_REPO}/${env.ARTIFACT_ID}"
-        // Login a Docker Hub usando credenciales
-        sh 'echo $DOCKER_CREDS_PSW | docker login -u $DOCKER_CREDS_USR --password-stdin'
-        // Build image
-        sh "docker build -t ${imageName}:${env.VERSION} -t ${imageName}:latest ."
-        // Push image
-        sh "docker push ${imageName}:${env.VERSION}"
-        sh "docker push ${imageName}:latest"
 
-        sh 'docker logout'
+      steps {
+
+        script {
+            def imageName = "io.kyra/${env.ARTIFACT_ID}"
+            def dockerImage = docker.build(imageName, '-f docker/Dockerfile .')
+
+            docker.withRegistry('https://registry.hub.docker.com', "${DOCKER_CREDENTIALS_ID}") {
+              dockerImage.push("${env.VERSION}")
+              dockerImage.push('latest')
+            }
+        }
       }
+
     }
-    */
 
   }
 }
