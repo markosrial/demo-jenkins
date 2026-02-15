@@ -30,12 +30,13 @@ pipeline {
 
       environment {
         DOCKER_CREDENTIALS_ID = 'dockerhub-token'
+        DOCKER_REPOSITORY = 'markosrial'
       }
 
       steps {
 
         script {
-            def imageName = "io.kyra/${env.ARTIFACT_ID}"
+            def imageName = "${DOCKER_REPOSITORY}/${env.ARTIFACT_ID}"
             def dockerImage = docker.build(imageName, '-f docker/Dockerfile .')
 
             docker.withRegistry('https://registry.hub.docker.com', "${DOCKER_CREDENTIALS_ID}") {
