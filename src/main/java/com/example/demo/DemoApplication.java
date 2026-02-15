@@ -8,6 +8,7 @@ public class DemoApplication {
 
 	public static void main(String[] args) {
 		// Test message
+
 		SpringApplication.run(DemoApplication.class, args);
 	}
 
