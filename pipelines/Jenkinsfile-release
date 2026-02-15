@@ -12,11 +12,14 @@ pipeline {
       }
 
       steps {
+
         // Read artifact details from POM
-        def pom = readMavenPom file: 'pom.xml'
-        env.ARTIFACT_ID = pom.artifactId
-        env.VERSION     = pom.version
-        echo "Artifact: ${env.ARTIFACT_ID}, Version: ${env.VERSION}"
+        script {
+          def pom = readMavenPom file: 'pom.xml'
+          env.ARTIFACT_ID = pom.artifactId
+          env.VERSION     = pom.version
+          echo "Artifact: ${env.ARTIFACT_ID}, Version: ${env.VERSION}"
+        }
 
         // Compile
         sh 'mvn package -DskipTests'
